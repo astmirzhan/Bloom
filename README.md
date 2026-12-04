@@ -71,8 +71,13 @@ bloom formats                         # every conversion and whether this Mac ca
 
 ## Install
 
-Bloom isn't notarized yet, so build it yourself. You need macOS 13 or later on Apple silicon
-and Xcode 26 or later.
+**[Download Bloom 1.0.0](https://github.com/astmirzhan/Bloom/releases/latest/download/Bloom-1.0.0.dmg)**
+(signed and notarized, macOS 13 or later, Apple silicon). Open the DMG, drag Bloom to
+Applications and launch it from there; it lives in the menu bar.
+
+### Build from source
+
+You need Xcode 26 or later.
 
 ```bash
 git clone https://github.com/astmirzhan/Bloom.git
