@@ -7,7 +7,7 @@ CORE          := Packages/ConverterCore
 CORE_BUILD    := $(BUILD_ROOT)/ConverterCore
 SWIFT         := DEVELOPER_DIR=$(DEVELOPER_DIR) swift
 
-.PHONY: core core-test cli project app app-test run test readme-images install-local clean
+.PHONY: core core-test cli project app app-test run test readme-images install-local release clean
 
 core:
 	$(SWIFT) build --package-path $(CORE) --scratch-path $(CORE_BUILD)
@@ -58,6 +58,10 @@ readme-images: project
 # Release build, ad hoc signed for this Mac, installed to /Applications.
 install-local:
 	./scripts/install-local.sh
+
+# Developer ID signed, notarized DMG in dist/ for a GitHub release.
+release:
+	./scripts/release.sh
 
 clean:
 	rm -rf $(BUILD_ROOT)
