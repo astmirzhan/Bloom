@@ -9,6 +9,8 @@ final class ShiftDragController: ObservableObject {
 
     let watcher: DragWatcher
     let panel: RadialPanel
+    /// Progress and result, where the files were dropped.
+    let card: ProgressCardController
     private let queue: JobQueue
     private let actions: FileActionPerformer?
     private let defaults: UserDefaults
@@ -20,6 +22,7 @@ final class ShiftDragController: ObservableObject {
          hoverSound: @escaping () -> WheelSound.Choice? = { nil }, actions: FileActionPerformer? = nil,
          environment: DragEnvironment = SystemDragEnvironment(), defaults: UserDefaults = .standard) {
         self.queue = queue
+        card = ProgressCardController(queue: queue)
         self.actions = actions
         self.panel = RadialPanel(model: RadialMenuModel(registry: registry, preferred: preferred))
         self.defaults = defaults
@@ -105,7 +108,8 @@ final class ShiftDragController: ObservableObject {
     private func run(_ target: RadialMenuModel.Target, on inputs: [InputFile]) {
         switch target {
         case .convert(let converter):
-            queue.start(converter, on: inputs)
+            let jobs = queue.start(converter, on: inputs)
+            card.show(jobs, near: panel.ringCenter)
         case .action(let action):
             // After the drop has finished, so a panel or picker doesn't
             // appear while the source app is still ending its drag.

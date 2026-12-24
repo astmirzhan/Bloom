@@ -1,3 +1,4 @@
+import AppKit
 import ConverterCore
 import CoreGraphics
 import Foundation
@@ -81,4 +82,16 @@ final class Gate: @unchecked Sendable {
     var startCount: Int { lock.withLock { starts } }
     func openGate() { lock.withLock { open = true } }
     func started() { lock.withLock { starts += 1 } }
+}
+
+/// Captures only this process's own windows, front to back, which needs no
+/// permission. Looked up by name: the SDK marks it obsolete.
+@MainActor
+func captureOwnWindows(_ windows: [NSWindow], to url: URL) {
+    typealias Create = @convention(c) (CGRect, CFArray, UInt32) -> Unmanaged<CGImage>?
+    guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImageFromArray") else { return }
+    var ids: [UnsafeRawPointer?] = windows.map { UnsafeRawPointer(bitPattern: UInt($0.windowNumber)) }
+    guard let list = CFArrayCreate(nil, &ids, ids.count, nil),
+          let image = unsafeBitCast(symbol, to: Create.self)(.null, list, 0)?.takeRetainedValue() else { return }
+    try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: url)
 }

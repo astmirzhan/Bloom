@@ -50,29 +50,77 @@ struct BandShape: Shape {
     }
 }
 
-extension BandShape {
-    /// The petal for slice `index` of `count`: inside the disc's
-    /// rim, with an even gap to its neighbours. The glass and the paint on
-    /// top both use this, so they line up exactly.
-    static func petal(_ index: Int, of count: Int, geometry g: RadialGeometry) -> BandShape {
-        let span = g.span(count: count)
-        let mid = g.centerAngle(ofSlice: index, count: count)
-        let (inner, outer) = petalRadii(g)
-        let halfGap = count > 1 ? Double(WheelTheme.petalGap / 2 / ((inner + outer) / 2)) : 0
-        return BandShape(innerRadius: inner, outerRadius: outer, startAngle: mid - span / 2 + halfGap,
-                         endAngle: mid + span / 2 - halfGap, cornerRadius: WheelTheme.petalCorner)
+/// One petal: a slice of the ring whose sides run parallel to its
+/// neighbours', so the gap between petals is the same width all the way in.
+struct PetalShape: Shape {
+    var innerRadius: CGFloat
+    var outerRadius: CGFloat
+    /// Middle of the petal, radians clockwise from 12 o'clock.
+    var middle: Double
+    /// Angle the slice takes up, gaps included.
+    var span: Double
+    var gap: CGFloat
+    var outerCorner: CGFloat = 15
+    var innerCorner: CGFloat = 9
+
+    /// The petal for slice `index` of `count` inside the disc's rim.
+    init(_ index: Int, of count: Int, geometry g: RadialGeometry) {
+        innerRadius = g.innerRadius + 4
+        outerRadius = g.outerRadius - WheelTheme.petalRim
+        middle = g.centerAngle(ofSlice: index, count: count)
+        span = g.span(count: count)
+        gap = count > 1 ? WheelTheme.petalGap : 0
     }
 
-    /// Where a petal's label sits: halfway between its inner and outer edges.
-    static func petalLabelRadius(_ g: RadialGeometry) -> CGFloat {
-        let (inner, outer) = petalRadii(g)
-        return (inner + outer) / 2
+    /// Where the label sits. Past halfway, where the petal is wider.
+    var labelRadius: CGFloat { innerRadius + (outerRadius - innerRadius) * 0.57 }
+
+    /// Room for a label: the narrower of the petal's width at the label
+    /// and its depth, less some padding.
+    var labelWidth: CGFloat {
+        let across = span >= .pi ? 2 * labelRadius : 2 * labelRadius * CGFloat(sin(span / 2)) - gap
+        return max(24, min(across, outerRadius - innerRadius) - 9)
     }
 
-    /// A petal's inner and outer edges: just outside the centre well, and
-    /// `petalRim` inside the disc's edge.
-    static func petalRadii(_ g: RadialGeometry) -> (inner: CGFloat, outer: CGFloat) {
-        (g.innerRadius + 4, g.outerRadius - WheelTheme.petalRim)
+    func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        if gap == 0 {
+            // A lone petal is the whole ring.
+            var ring = Path()
+            ring.addArc(center: center, radius: (innerRadius + outerRadius) / 2, startAngle: .zero, endAngle: .degrees(360), clockwise: false)
+            return ring.strokedPath(StrokeStyle(lineWidth: outerRadius - innerRadius))
+        }
+        let outerHalf = span / 2 - asin(Double(gap / 2 / outerRadius))
+        let innerHalf = max(0.02, span / 2 - asin(Double(gap / 2 / innerRadius)))
+        let outerTrim = min(Double(outerCorner / outerRadius), outerHalf * 0.8)
+        let innerTrim = min(Double(innerCorner / innerRadius), innerHalf * 0.8)
+        func point(_ angle: Double, _ radius: CGFloat) -> CGPoint {
+            RadialGeometry.viewPoint(angle: middle + angle, radius: radius, center: center)
+        }
+        func toward(_ a: CGPoint, _ b: CGPoint, _ distance: CGFloat) -> CGPoint {
+            let length = max(hypot(b.x - a.x, b.y - a.y), 0.001)
+            let t = min(distance / length, 0.45)
+            return CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
+        }
+        func arc(_ path: inout Path, _ radius: CGFloat, from start: Double, to end: Double) {
+            let steps = max(1, Int(abs(end - start) / (.pi / 120)))
+            for k in 1...steps { path.addLine(to: point(start + (end - start) * Double(k) / Double(steps), radius)) }
+        }
+        let outerStart = point(-outerHalf, outerRadius), outerEnd = point(outerHalf, outerRadius)
+        let innerStart = point(-innerHalf, innerRadius), innerEnd = point(innerHalf, innerRadius)
+
+        var path = Path()
+        path.move(to: point(-outerHalf + outerTrim, outerRadius))
+        arc(&path, outerRadius, from: -outerHalf + outerTrim, to: outerHalf - outerTrim)
+        path.addQuadCurve(to: toward(outerEnd, innerEnd, outerCorner), control: outerEnd)
+        path.addLine(to: toward(innerEnd, outerEnd, innerCorner))
+        path.addQuadCurve(to: point(innerHalf - innerTrim, innerRadius), control: innerEnd)
+        arc(&path, innerRadius, from: innerHalf - innerTrim, to: -innerHalf + innerTrim)
+        path.addQuadCurve(to: toward(innerStart, outerStart, innerCorner), control: innerStart)
+        path.addLine(to: toward(outerStart, innerStart, outerCorner))
+        path.addQuadCurve(to: point(-outerHalf + outerTrim, outerRadius), control: outerStart)
+        path.closeSubpath()
+        return path
     }
 }
 

@@ -1,14 +1,13 @@
 import SwiftUI
 
 /// Draws the wheel: glass (or material) surfaces from `WheelBackground`,
-/// then on top the selection pill, dividers, labels and the caption in the
+/// then on top `PetalsRing`, or for the Classic style the selection pill, dividers, labels and the caption in the
 /// middle (the ring's name and key, what a drop would do, or "Cancel").
 /// Hit-testing lives in `RadialGeometry`; this view only paints
 /// `RadialMenuModel`'s state.
 struct RadialMenuView: View {
     @ObservedObject var model: RadialMenuModel
     @Environment(\.colorSchemeContrast) private var contrast
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// How a sub-ring opens and closes: its glass (WheelBackground) and its
@@ -24,17 +23,30 @@ struct RadialMenuView: View {
 
     private var geometry: RadialGeometry { model.geometry }
 
+    /// The open sub-ring's angles, or nil.
+    private var subRing: WheelBackground.Arc? {
+        guard let parent = model.openGroup else { return nil }
+        let members = model.openGroupMembers.count
+        let span = geometry.subSpan(members: members)
+        let first = geometry.subCenterAngle(member: 0, members: members, parent: parent, count: model.slices.count) - span / 2
+        return .init(start: first, end: first + span * Double(members))
+    }
+
     var body: some View {
         ZStack {
-            WheelBackground(model: model)
-            Canvas { context, size in
-                let center = CGPoint(x: size.width / 2, y: size.height / 2)
-                drawRing(in: &context, center: center)
-                drawCenter(in: &context, center: center)
+            WheelBackground(geometry: geometry, theme: model.theme, subRing: subRing).equatable()
+            if model.theme == .petals {
+                PetalsRing(model: model, highlight: highlight)
+            } else {
+                Canvas { context, size in
+                    let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                    drawRing(in: &context, center: center)
+                    drawCenter(in: &context, center: center)
+                }
+                // Switching rings cross-fades the labels.
+                .id(model.mode)
+                .transition(.opacity)
             }
-            // Switching rings cross-fades the labels.
-            .id(model.mode)
-            .transition(.opacity)
             // The sub-ring's labels in a layer of their own, so they grow in
             // with its glass instead of appearing before it.
             if let group = model.openGroup {
@@ -47,34 +59,25 @@ struct RadialMenuView: View {
         }
         .animation(Self.subRingAnimation(reduceMotion: reduceMotion), value: model.openGroup)
         .frame(width: geometry.panelSide, height: geometry.panelSide)
-        .scaleEffect(model.isPresented || reduceMotion ? 1 : 0.86)
+        .scaleEffect(model.isPresented || reduceMotion ? 1 : 0.92)
         .opacity(model.isPresented ? 1 : 0)
-        .animation(reduceMotion ? .easeOut(duration: 0.12) : .spring(duration: 0.3, bounce: 0.22), value: model.isPresented)
+        .animation(presentation, value: model.isPresented)
         .animation(.easeInOut(duration: 0.16), value: model.mode)
         .accessibilityElement()
         .accessibilityLabel("\(model.mode.title) wheel")
         .accessibilityValue(model.caption.title)
     }
 
+    /// Springs in; leaves faster than it came, without a bounce.
+    private var presentation: Animation {
+        if reduceMotion { return .easeOut(duration: 0.12) }
+        return model.isPresented ? .spring(duration: 0.28, bounce: 0.18) : .easeIn(duration: 0.13)
+    }
+
     // MARK: - Colours
 
     private var highlight: Color {
         model.theme == .petals ? model.accent.color : .accentColor
-    }
-    /// A petal at rest: near-solid white on the grey glass (a
-    /// dark grey in Dark Mode), so labels read the same on any wallpaper.
-    private var petal: Color {
-        if colorScheme == .dark { return Color(white: contrast == .increased ? 0.32 : 0.24).opacity(0.9) }
-        return .white.opacity(contrast == .increased ? 1 : 0.88)
-    }
-    private var petalEdge: Color { Color.black.opacity(colorScheme == .dark ? 0.3 : 0.07) }
-    /// Each ring's petal type size and labels, keyed by ring, width and
-    /// titles: measuring text is slow, and the ring redraws on every hover.
-    @MainActor private static var petalLabels: [String: (size: CGFloat, labels: [String])] = [:]
-    /// Liquid Glass petals (macOS 26 and later) rather than painted ones.
-    static var glassPetals: Bool {
-        if #available(macOS 26.0, *) { return true }
-        return false
     }
     private var divider: Color { Color.primary.opacity(contrast == .increased ? 0.35 : 0.12) }
     private var edge: Color { Color.primary.opacity(contrast == .increased ? 0.5 : 0) }
@@ -88,11 +91,6 @@ struct RadialMenuView: View {
                            with: .color(edge), lineWidth: 1)
         }
         guard model.phase == .ready else { return }
-        if model.theme == .petals {
-            drawPetals(in: &context, center: center)
-            return
-        }
-
         let count = model.slices.count
         let span = geometry.span(count: count)
         let labelRadius = (geometry.innerRadius + geometry.outerRadius) / 2
@@ -117,120 +115,6 @@ struct RadialMenuView: View {
                       width: min(92, CGFloat(span) * labelRadius - 4), onAccent: isHit && !slice.isGroup,
                       fontSize: count > 10 ? 11 : 11.5, in: &context)
         }
-    }
-
-    /// Petals: one separate rounded petal per slice, a few points inside
-    /// the disc's rim, filled orange under the pointer.
-    private func drawPetals(in context: inout GraphicsContext, center: CGPoint) {
-        let count = model.slices.count
-        let span = geometry.span(count: count)
-        let labelRadius = BandShape.petalLabelRadius(geometry)
-        let rect = CGRect(x: center.x - geometry.panelSide / 2, y: center.y - geometry.panelSide / 2,
-                          width: geometry.panelSide, height: geometry.panelSide)
-        // One type size for the whole ring, the largest at which every
-        // label's longest word fits its petal, so the labels read as a set.
-        let width = min(92, CGFloat(span) * labelRadius - 8)
-        // Formats: big extensions. Tools and actions: an icon over a small
-        // all-caps caption.
-        let captions = model.mode != .formats
-        func text(_ slice: RadialMenuModel.Slice) -> String {
-            captions ? Self.shortCaption(slice.title).uppercased() : slice.title
-        }
-        let texts = model.slices.map(text)
-        // Spaced-out captions run wider than `fit` measures them.
-        let fitWidth = captions ? width - 6 : width
-        let key = "\(model.mode.rawValue)|\(fitWidth)|" + texts.joined(separator: "\u{1}")
-        let layout: (size: CGFloat, labels: [String])
-        if let cached = Self.petalLabels[key] {
-            layout = cached
-        } else {
-            let size = zip(texts, model.slices).map { text, slice in
-                Self.fit(text + (slice.isGroup ? " ›" : ""), width: fitWidth, size: captions ? 9 : 14,
-                         minimum: captions ? 7.5 : 11, weight: .bold, in: context).size
-            }.min() ?? 14
-            // A word still too wide at that size is shortened in the middle.
-            let labels = texts.map { Self.fit($0, width: fitWidth, size: size, minimum: size, weight: .bold, in: context).string }
-            layout = (size, labels)
-            if Self.petalLabels.count > 32 { Self.petalLabels.removeAll() }
-            Self.petalLabels[key] = layout
-        }
-        let fontSize = layout.size
-        for slice in model.slices {
-            let mid = geometry.centerAngle(ofSlice: slice.id, count: count)
-            let isHit = model.hit == .slice(slice.id)
-            let isOpen = model.openGroup == slice.id
-            let shape = BandShape.petal(slice.id, of: count, geometry: geometry).path(in: rect)
-            // On macOS 26 resting petals are glass (see WheelBackground).
-            // The highlight is always painted: a tint on glass washes a deep
-            // colour out to a pale one that white text can't be read on.
-            let fill: Color? = isHit && !slice.isGroup ? highlight
-                : isHit || isOpen ? highlight.opacity(0.35)
-                : Self.glassPetals ? nil : petal
-            if let fill { context.fill(shape, with: .color(fill)) }
-            context.stroke(shape, with: .color(contrast == .increased ? edge
-                                                : Self.glassPetals ? .white.opacity(0.45) : petalEdge), lineWidth: 1)
-            // The chevron marks a group: rest on it to open its sub-ring
-            // (dropping on the group itself does nothing).
-            drawLabel(layout.labels[slice.id], symbol: captions ? slice.symbol : nil, chevron: slice.isGroup,
-                      at: RadialGeometry.viewPoint(angle: mid, radius: labelRadius, center: center),
-                      width: width, onAccent: isHit && !slice.isGroup, fontSize: fontSize,
-                      weight: .bold, tracking: captions ? 0.5 : 0, in: &context)
-        }
-    }
-
-    /// Captions fit a word or two; these titles are longer.
-    static func shortCaption(_ title: String) -> String {
-        switch title {
-        case "Remove Background": return "Remove BG"
-        case "Recognize Text": return "Get Text"
-        case "Remove Metadata": return "No Metadata"
-        default: return title
-        }
-    }
-
-    /// What the centre capsule says: the slice under the pointer, else how
-    /// many files are being dragged.
-    /// Until the files are known, or when the drop would cancel or there's
-    /// nothing to offer, it says so: the same words as the Classic caption.
-    private var centerLabel: String {
-        guard model.phase == .ready, model.hit != .center, !model.slices.isEmpty else { return model.caption.title }
-        switch model.hit {
-        case .slice(let index) where model.slices.indices.contains(index):
-            return model.slices[index].title
-        case .subSlice(let index) where model.openGroupMembers.indices.contains(index):
-            return model.openGroupMembers[index].title
-        default:
-            if model.inputs.count > 1 { return "\(model.inputs.count) files" }
-            guard model.totalBytes > 0 else { return "1 file" }
-            return ByteCountFormatter.string(fromByteCount: model.totalBytes, countStyle: .file)
-        }
-    }
-
-    /// The Petals centre: the grey glass shows through inside
-    /// a thin white ring; a white 70 × 30 capsule just above the middle
-    /// names what a drop would do; three dots below it mark the ring.
-    private func drawPetalsCenter(in context: inout GraphicsContext, center: CGPoint) {
-        let r = geometry.innerRadius - 6
-        let well = Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: 2 * r, height: 2 * r))
-        if model.hit == .center && model.phase == .ready {
-            context.fill(well, with: .color(Color.black.opacity(0.12))) // a drop here cancels
-        }
-        context.stroke(well, with: .color(contrast == .increased ? edge : Color.white.opacity(0.7)), lineWidth: 1)
-
-        // Wider and two lines for messages ("No formats for this").
-        let label = centerLabel
-        let wide = label.count > 10
-        let pill = CGRect(x: center.x - (wide ? 38 : 35), y: center.y - (wide ? 24 : 18),
-                          width: wide ? 76 : 70, height: wide ? 40 : 30)
-        context.fill(Path(roundedRect: pill, cornerRadius: wide ? 14 : 15), with: .color(petal))
-        context.stroke(Path(roundedRect: pill, cornerRadius: wide ? 14 : 15), with: .color(petalEdge), lineWidth: 1)
-        let fitted = Self.fit(label, width: pill.width - 12, size: wide ? 11 : 13, minimum: 9, weight: .semibold, in: context)
-        let text = context.resolve(Text(fitted.string).font(.system(size: fitted.size, weight: .semibold))
-            .foregroundColor(.primary))
-        let size = text.measure(in: CGSize(width: pill.width - 12, height: pill.height))
-        context.draw(text, in: CGRect(x: pill.midX - size.width / 2, y: pill.midY - size.height / 2,
-                                      width: size.width, height: size.height))
-        drawRingDots(in: &context, center: center, y: center.y + 22)
     }
 
     /// Three dots, one per ring, the current one in the highlight colour.
@@ -273,10 +157,6 @@ struct RadialMenuView: View {
     // MARK: - Centre
 
     private func drawCenter(in context: inout GraphicsContext, center: CGPoint) {
-        if model.theme == .petals {
-            drawPetalsCenter(in: &context, center: center)
-            return
-        }
         let r = geometry.innerRadius - Self.centerGap
         let disc = Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: 2 * r, height: 2 * r))
         // A quiet well on the glass (a fill, not more glass), darker when a

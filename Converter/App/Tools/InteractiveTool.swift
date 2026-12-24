@@ -10,13 +10,14 @@ protocol InteractiveTool: Converter {
 
 extension JobQueue {
     /// Starts `converter` on `inputs`, or opens its window first when it
-    /// needs settings.
-    func start(_ converter: any Converter, on inputs: [InputFile]) {
+    /// needs settings. Returns the jobs started.
+    @discardableResult
+    func start(_ converter: any Converter, on inputs: [InputFile]) -> [Job] {
         guard let tool = converter as? any InteractiveTool else {
-            enqueue(converter, on: inputs)
-            return
+            return enqueue(converter, on: inputs)
         }
         // After the drop or menu has finished, so the window comes up in front.
         Task { @MainActor in tool.begin(with: inputs) }
+        return []
     }
 }

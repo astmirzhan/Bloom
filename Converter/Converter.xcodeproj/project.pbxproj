@@ -44,10 +44,13 @@
 		7CBD21E708C525967EA9B586 /* RadialPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 287C29E05F94765D42A13A1D /* RadialPanel.swift */; };
 		7E7BCAEF7502C2144C796153 /* SVGRasterizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 033F11280374F5509103CE66 /* SVGRasterizer.swift */; };
 		8269A17264407027BB488B1E /* OfflineAppTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5B5C8B34401330FB8FD6982 /* OfflineAppTests.swift */; };
+		7C41E0A95D3B4F6A8E2D1B91 /* ProgressCardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C41E0A95D3B4F6A8E2D1B90 /* ProgressCardTests.swift */; };
 		84A7A3DF667EADDC9091D9B6 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = E23FF8EE34EFE4E9DDCF4904 /* AppIcon.icon */; };
 		8B7BC1452E5B2BCC1950291E /* MetadataWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64139D3F7DCD3D8140EA0717 /* MetadataWindow.swift */; };
 		913150AC390F357B419ACC7D /* ActionRequestHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E498850D90CF97ED912DB858 /* ActionRequestHandler.swift */; };
 		96F1C8F9D77ED8F07607EA4B /* WelcomeWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2837B3559E3C11C45F19AE7D /* WelcomeWindow.swift */; };
+		7F0F98C03A537F250C5C8F4B /* PetalsRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B270704A068B8F6771F3256A /* PetalsRing.swift */; };
+		06DEA0EB3284B1ECC237D2BA /* ProgressCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5906B47361F5A0E63B99ADE6 /* ProgressCard.swift */; };
 		9B7453B29D24E4C86BA23B1B /* WheelShapes.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4ED9E3A741065014FEA2AAE /* WheelShapes.swift */; };
 		9BF461828EC88F6DFE1E53A1 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFC8A490083250DEC6BCE670 /* main.swift */; };
 		A5916A2635FE4CD52A76D253 /* JobQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0BF95024DB226E94887A943 /* JobQueue.swift */; };
@@ -151,8 +154,11 @@
 		DE03B070D2C1ACDF6743807B /* MetadataWindowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataWindowTests.swift; sourceTree = "<group>"; };
 		E23FF8EE34EFE4E9DDCF4904 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		E498850D90CF97ED912DB858 /* ActionRequestHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionRequestHandler.swift; sourceTree = "<group>"; };
+		B270704A068B8F6771F3256A /* PetalsRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PetalsRing.swift; sourceTree = "<group>"; };
+		5906B47361F5A0E63B99ADE6 /* ProgressCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressCard.swift; sourceTree = "<group>"; };
 		E4ED9E3A741065014FEA2AAE /* WheelShapes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WheelShapes.swift; sourceTree = "<group>"; };
 		E5B5C8B34401330FB8FD6982 /* OfflineAppTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineAppTests.swift; sourceTree = "<group>"; };
+		7C41E0A95D3B4F6A8E2D1B90 /* ProgressCardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressCardTests.swift; sourceTree = "<group>"; };
 		E817A7E6D026E230B9C7B438 /* ShiftDragController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftDragController.swift; sourceTree = "<group>"; };
 		E8A013F27198AA6F4EBAFD90 /* FileActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileActionTests.swift; sourceTree = "<group>"; };
 		ED24D1393396CDCFB9637286 /* ConvertFileIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertFileIntent.swift; sourceTree = "<group>"; };
@@ -184,6 +190,8 @@
 				6256163A5CC657381B23DF3F /* RingMode.swift */,
 				E817A7E6D026E230B9C7B438 /* ShiftDragController.swift */,
 				B48C2B617C36561AC55E873A /* WheelBackground.swift */,
+				B270704A068B8F6771F3256A /* PetalsRing.swift */,
+				5906B47361F5A0E63B99ADE6 /* ProgressCard.swift */,
 				E4ED9E3A741065014FEA2AAE /* WheelShapes.swift */,
 			);
 			path = ShiftDrag;
@@ -218,6 +226,7 @@
 				DE03B070D2C1ACDF6743807B /* MetadataWindowTests.swift */,
 				968F1164CD450EF39FDFCD78 /* MilestoneFourAppTests.swift */,
 				E5B5C8B34401330FB8FD6982 /* OfflineAppTests.swift */,
+				7C41E0A95D3B4F6A8E2D1B90 /* ProgressCardTests.swift */,
 				B877490663A7C8268F796401 /* RadialMenuTests.swift */,
 				A34ECE118D164D578E6C7CB0 /* RadialSnapshotTests.swift */,
 				DDF4E11EDAAF835992A22263 /* ReadmeImageTests.swift */,
@@ -486,6 +495,7 @@
 				E4B2E4234B5C04636064631A /* MetadataWindowTests.swift in Sources */,
 				F8204D34A0B6327C596F938B /* MilestoneFourAppTests.swift in Sources */,
 				8269A17264407027BB488B1E /* OfflineAppTests.swift in Sources */,
+				7C41E0A95D3B4F6A8E2D1B91 /* ProgressCardTests.swift in Sources */,
 				25A36B22B82CD1EB1DB0FF8E /* QuickActionSupport.swift in Sources */,
 				333CE436DA6C8178169E8C36 /* RadialMenuTests.swift in Sources */,
 				2BA6C6DBA090B82894C084F3 /* RadialSnapshotTests.swift in Sources */,
@@ -533,6 +543,8 @@
 				3DD6966231E90DE407159DC0 /* BloomShortcuts.swift in Sources */,
 				96F1C8F9D77ED8F07607EA4B /* WelcomeWindow.swift in Sources */,
 				2D3892C5B299F7CAD9F4EA7E /* WheelBackground.swift in Sources */,
+				7F0F98C03A537F250C5C8F4B /* PetalsRing.swift in Sources */,
+				06DEA0EB3284B1ECC237D2BA /* ProgressCard.swift in Sources */,
 				9B7453B29D24E4C86BA23B1B /* WheelShapes.swift in Sources */,
 				9BF461828EC88F6DFE1E53A1 /* main.swift in Sources */,
 			);
@@ -591,7 +603,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_DEBUG_DYLIB = NO;
@@ -608,7 +620,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -732,7 +744,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_DEBUG_DYLIB = NO;
@@ -755,7 +767,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
