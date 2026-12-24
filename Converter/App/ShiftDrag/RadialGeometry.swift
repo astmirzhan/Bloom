@@ -89,8 +89,8 @@ struct RadialGeometry: Equatable {
 }
 
 /// How the wheel looks. Classic is Bloom's own: one glass disc with thin
-/// dividers. Petals is a smaller disc holding separate light petals,
-/// lit orange under the pointer, with a tick as the pointer reaches one.
+/// dividers. Petals holds separate light petals, each lit in the accent colour
+/// under the pointer.
 enum WheelTheme: String, CaseIterable, Identifiable {
     case classic, petals
 
@@ -106,17 +106,15 @@ enum WheelTheme: String, CaseIterable, Identifiable {
     var geometry: RadialGeometry {
         switch self {
         case .classic: return RadialGeometry()
-        case .petals: return RadialGeometry(innerRadius: 50, outerRadius: 125, subInnerRadius: 131, subOuterRadius: 197)
+        case .petals: return RadialGeometry(innerRadius: 50, outerRadius: 144, subInnerRadius: 150, subOuterRadius: 216)
         }
     }
 
     // Sizes in points.
-    /// Band of grey glass between a petal's outer edge and the disc's rim.
-    static let petalRim: CGFloat = 10
-    /// Gap between neighbouring petals, measured at mid-petal.
-    static let petalGap: CGFloat = 6
-    /// Larger pinches the petal's short inner edge into a waist.
-    static let petalCorner: CGFloat = 11
+    /// Band of glass between a petal's outer edge and the disc's rim.
+    static let petalRim: CGFloat = 7
+    /// Gap between neighbouring petals.
+    static let petalGap: CGFloat = 5
 }
 
 /// The Petals style's highlight colour: the petal under the pointer, an

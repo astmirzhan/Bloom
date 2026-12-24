@@ -116,3 +116,71 @@ final class CentreCaptionTests: XCTestCase {
         XCTAssertEqual(results.fitted[3].string, "IMG_2041 (square).heic", "words that fit are left whole")
     }
 }
+
+/// Shows the real panel on screen, moves the pointer round it and reports
+/// how long the main thread is busy per step. Skipped unless
+/// TEST_RUNNER_WHEEL_PERF names a folder for the report and window captures.
+@MainActor
+final class WheelPerformanceTests: XCTestCase {
+    func testHoverCostOnScreen() async throws {
+        guard let path = ProcessInfo.processInfo.environment["WHEEL_PERF"] else {
+            throw XCTSkip("Set TEST_RUNNER_WHEEL_PERF to measure the wheel on screen")
+        }
+        let out = URL(fileURLWithPath: path, isDirectory: true)
+        try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        let folder = try makeTemporaryFolder("Perf")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let photo = try await Task.detached { try makeImage("IMG_2041.jpg", in: folder, type: "public.jpeg").url }.value
+
+        // A busy backdrop of our own, so captures show how glass treats it.
+        let frame = try XCTUnwrap(NSScreen.main).visibleFrame
+        let backdrop = NSWindow(contentRect: NSRect(x: frame.midX - 260, y: frame.midY - 260, width: 520, height: 520),
+                                styleMask: .borderless, backing: .buffered, defer: false)
+        backdrop.isReleasedWhenClosed = false
+        backdrop.level = .floating
+        backdrop.contentView = NSHostingView(rootView: LinearGradient(colors: [.orange, .pink, .indigo, .teal],
+                                                                      startPoint: .topLeading, endPoint: .bottomTrailing))
+        backdrop.orderFrontRegardless()
+        defer { backdrop.close() }
+
+        var report = ""
+        for theme in WheelTheme.allCases {
+            let model = RadialMenuModel()
+            model.availableActions = { _ in FileAction.all }
+            model.themeProvider = { theme }
+            let panel = RadialPanel(model: model)
+            for appearance in [NSAppearance.Name.aqua, .darkAqua] {
+                panel.appearance = NSAppearance(named: appearance)
+                panel.show(.formats, at: CGPoint(x: frame.midX, y: frame.midY))
+                model.load([photo])
+                try await Task.sleep(nanoseconds: 700_000_000)
+                let g = model.geometry
+                let radius = (g.innerRadius + g.outerRadius) / 2
+                var times: [Double] = []
+                for step in 0..<160 {
+                    let angle = Double(step) / 40 * 2 * .pi
+                    let start = CACurrentMediaTime()
+                    model.hover(at: CGPoint(x: radius * CGFloat(sin(angle)), y: radius * CGFloat(cos(angle))))
+                    panel.contentView?.layoutSubtreeIfNeeded()
+                    panel.displayIfNeeded()
+                    CATransaction.flush()
+                    await Task.yield()
+                    times.append((CACurrentMediaTime() - start) * 1000)
+                    try await Task.sleep(nanoseconds: 8_000_000)
+                }
+                times.sort()
+                let name = "\(theme.rawValue)-\(appearance == .aqua ? "light" : "dark")"
+                report += String(format: "%@ median %.2f p95 %.2f max %.2f ms\n", name, times[80], times[152], times[159])
+                for mode in RingMode.wheelOrder {
+                    model.setMode(mode)
+                    model.hover(at: CGPoint(x: radius * 0.7, y: radius * 0.7))
+                    try await Task.sleep(nanoseconds: 500_000_000)
+                    captureOwnWindows([panel, backdrop], to: out.appendingPathComponent("\(name)-\(mode.rawValue).png"))
+                }
+                panel.hide()
+                try await Task.sleep(nanoseconds: 400_000_000)
+            }
+        }
+        try Data(report.utf8).write(to: out.appendingPathComponent("report.txt"))
+    }
+}
