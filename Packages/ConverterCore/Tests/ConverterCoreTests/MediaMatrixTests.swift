@@ -129,6 +129,9 @@ final class MediaMatrixTests: XCTestCase {
         case is PDFTextConverter:
             let text = try String(contentsOf: output, encoding: .utf8)
             return text.contains("Page \(sample.pages) of the \(MediaSamples.phrase)") ? [] : ["text missing"]
+        case is PDFToWordConverter:
+            let text = try NSAttributedString(url: output, options: [.documentType: NSAttributedString.DocumentType.officeOpenXML], documentAttributes: nil).string
+            return text.contains("Page \(sample.pages) of the \(MediaSamples.phrase)") ? [] : ["text missing; got \(text.prefix(80).debugDescription)"]
         case let converter as PDFToImagesConverter:
             return checkPages(output, from: sample, format: converter.format)
         case is ExtractArchiveConverter:
