@@ -26,6 +26,8 @@ Convert, crop, compress, inspect and share files on your Mac, offline, from a gl
 
 ## The wheel
 
+<img src="docs/images/wheel.png" alt="The petals wheel in light and dark mode: formats to convert to, and actions" width="100%" />
+
 Start dragging files anywhere, in Finder or on the desktop, and **tap** a key:
 
 | Key | Ring | What's on it |
@@ -48,11 +50,25 @@ Start dragging files anywhere, in Finder or on the desktop, and **tap** a key:
 **Sound and haptic feedback** plays a short sound and taps the trackpad as the pointer reaches
 a petal. Choose the sound, or turn it off, in Settings › Wheel.
 
+A small card where you dropped the file shows the progress, lets you cancel, and takes you to the result.
+
+## PDF to Word
+
+Drop a PDF on **DOCX** and get a document you can edit, with paragraphs that reflow, headings,
+lists, tables with merged cells, columns, pictures, links, headers and footers. No upload: the
+engine is part of Bloom and runs on your Mac.
+
+<img src="docs/images/pdf-to-word.png" alt="A PDF page and the same page opened in Microsoft Word after conversion" width="100%" />
+
+Scans are read with on-device text recognition; they keep text, lists and simple tables, but not
+bold type, table lines or pictures. Arabic, Hebrew and Hindi aren't supported yet, and complex
+formulas are approximate.
+
 ## What it handles
 
 - **Images:** JPEG, PNG, HEIC, AVIF, TIFF, GIF, PDF, BMP, JPEG 2000, ICNS, ICO, PSD, TGA; reads WebP, EXR and SVG too. Resize, crop, rotate, fit under 1–25 MB, compress, remove the background (macOS 14+), remove metadata, recognize text, combine into a PDF.
 - **Video and audio:** MP4 (H.264, HEVC), MOV, ProRes, M4V, GIF, a still frame; M4A, WAV, AIFF, FLAC, AAC, CAF. Compress, resize, remove audio or metadata.
-- **Documents and PDFs:** plain text, RTF, HTML, Word, OpenDocument, PDF; PDF to text or images; merge, split, compress, recognize text.
+- **Documents and PDFs:** plain text, RTF, HTML, Word, OpenDocument, PDF; PDF to Word, text or images; merge, split, compress, recognize text.
 - **Archives:** ZIP, TAR.GZ, TAR.XZ, 7Z, Apple Archive: make, extract, convert.
 
 Formats that need third-party encoders (writing WebP, JPEG XL, MP3, Ogg, WebM, MKV) aren't included.
@@ -71,7 +87,7 @@ bloom formats                         # every conversion and whether this Mac ca
 
 ## Install
 
-**[Download Bloom 1.0.0](https://github.com/astmirzhan/Bloom/releases/latest/download/Bloom-1.0.0.dmg)**
+**[Download Bloom 1.1.0](https://github.com/astmirzhan/Bloom/releases/latest/download/Bloom-1.1.0.dmg)**
 (signed and notarized, macOS 13 or later, Apple silicon). Open the DMG, drag Bloom to
 Applications and launch it from there; it lives in the menu bar.
 
